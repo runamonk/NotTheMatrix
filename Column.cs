@@ -8,6 +8,7 @@ namespace NotTheMatrix
         private int column = 0;
         private int maxrows = 0;
         private int top = 0;
+        private int height = 0;
         private int rows = 0;
         private int trail = 0;
         private Control canvas;
@@ -32,6 +33,7 @@ namespace NotTheMatrix
             this.mirrored = mirrored;
             this.column = column;
             this.top = top;
+            this.height = height;
             characters = settings.GetCharacters();
             theme = Theme.Get(settings.ThemeName);
             trail = Random.Shared.Next(6, 20);
@@ -173,6 +175,10 @@ namespace NotTheMatrix
         private void DrawCell(Graphics g, int row)
         {
             var rect = new Rectangle(column * cell.Width, top + row * cell.Height, cell.Width, cell.Height);
+            // glyphs hang a little below their cell, the next row's fill covers that but the last row
+            // has nothing under it, so it owns the leftover strip down to the bottom of the column
+            if (row == maxrows - 1)
+                rect.Height = height - row * cell.Height;
             using (var brush = new SolidBrush(theme.Back))
                 g.FillRectangle(brush, rect);
 
