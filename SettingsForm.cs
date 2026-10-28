@@ -21,6 +21,7 @@ namespace NotTheMatrix
         public SettingsForm(Settings settings)
         {
             Text = "Not The Matrix Settings";
+            Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
