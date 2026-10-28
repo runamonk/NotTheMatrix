@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write   # needed to create releases
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Version
+        shell: pwsh
+        run: |
+          $v = if ('${{ github.ref_type }}' -eq 'tag') { '${{ github.ref_name }}'.TrimStart('v') } else { '0.0.0-ci.${{ github.run_number }}' }
+          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Tag '${{ github.ref_name }}' is not a version. Use v1.2.3, or v1.2.3-test for a pre-release." }
+          "VERSION=$v" >> $env:GITHUB_ENV
+
+      # Windows wants a screensaver as one file, so publish a single self-contained exe and rename it to .scr
+      - name: Publish
+        run: dotnet publish NotTheMatrix.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ env.VERSION }} -o artifacts/publish
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory artifacts/NotTheMatrix | Out-Null
+          Copy-Item artifacts/publish/NotTheMatrix.exe artifacts/NotTheMatrix/NotTheMatrix.scr
+          Copy-Item README.md, LICENSE artifacts/NotTheMatrix/
+          Compress-Archive artifacts/NotTheMatrix/* NotTheMatrix-${{ env.VERSION }}-win-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotTheMatrix-${{ env.VERSION }}
+          path: NotTheMatrix-*.zip
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: NotTheMatrix-*.zip
+          generate_release_notes: true
+          # Tags like v1.2.3-test are pre-releases
+          prerelease: ${{ contains(github.ref_name, '-') }}
