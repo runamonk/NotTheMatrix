@@ -91,6 +91,11 @@ namespace NotTheMatrix
             if (rows == 0)
                 return;
 
+            // the last character flashes white to finish the column off
+            colors[rows - 1] = Color.White;
+            Draw(rows - 1, rows - 1);
+            await Task.Delay(25);
+
             if (settings.FadingTrails)
             {
                 // keep moving an invisible head down so the trail fades out

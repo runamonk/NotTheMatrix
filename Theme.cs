@@ -1,19 +1,22 @@
 namespace NotTheMatrix
 {
-    // Head is a brand new character, Fore is once it settles, Dim is the last one before a clear
-    public record Theme(Color Back, Color Head, Color Fore, Color Dim)
+    // Fore is a settled character, Dim is the last one before a clear
+    public record Theme(Color Back, Color Fore, Color Dim)
     {
+        // a brand new character, just a bit brighter than the column itself
+        public Color Head => Lerp(Fore, Color.White, 0.3);
+
         public static readonly string[] Names = { "Green", "Amber", "Red", "Blue Screen", "Rainbow" };
 
         public static Theme Get(string name)
         {
             return name switch
             {
-                "Amber" => new Theme(Color.Black, Color.FromArgb(255, 230, 170), Color.FromArgb(255, 176, 0), Color.FromArgb(110, 70, 0)),
-                "Red" => new Theme(Color.Black, Color.FromArgb(255, 200, 200), Color.Red, Color.DarkRed),
-                "Blue Screen" => new Theme(Color.FromArgb(0, 0, 170), Color.White, Color.FromArgb(190, 190, 255), Color.FromArgb(70, 70, 220)),
+                "Amber" => new Theme(Color.Black, Color.FromArgb(255, 176, 0), Color.FromArgb(110, 70, 0)),
+                "Red" => new Theme(Color.Black, Color.Red, Color.DarkRed),
+                "Blue Screen" => new Theme(Color.FromArgb(0, 0, 170), Color.FromArgb(190, 190, 255), Color.FromArgb(70, 70, 220)),
                 "Rainbow" => Rainbow(),
-                _ => new Theme(Color.Black, Color.PaleGreen, Color.Lime, Color.DarkGreen)
+                _ => new Theme(Color.Black, Color.Lime, Color.DarkGreen)
             };
         }
 
@@ -21,7 +24,7 @@ namespace NotTheMatrix
         private static Theme Rainbow()
         {
             int hue = Random.Shared.Next(360);
-            return new Theme(Color.Black, FromHsv(hue, 0.3, 1), FromHsv(hue, 1, 1), FromHsv(hue, 1, 0.4));
+            return new Theme(Color.Black, FromHsv(hue, 1, 1), FromHsv(hue, 1, 0.4));
         }
 
         public static Color Lerp(Color from, Color to, double amount)
